@@ -440,9 +440,23 @@ const saveEdit = async () => {
     payload.floorArea = payload.floorAreaSqm;
     payload.storeyCount = payload.noOfStorey;
 
-    const targetDocRef = isArchive
-      ? doc(db, "archives", String(archiveMonthId || ""), "records", record.id)
-      : doc(db, "records", record.id);
+let targetDocRef;
+
+if (isArchive) {
+  if (!archiveMonthId) {
+    throw new Error("archiveMonthId is missing");
+  }
+
+  targetDocRef = doc(
+    db,
+    "archives",
+    String(archiveMonthId),
+    "records",
+    record.id
+  );
+} else {
+  targetDocRef = doc(db, "records", record.id);
+}
 
     await setDoc(targetDocRef, payload, { merge: true });
 

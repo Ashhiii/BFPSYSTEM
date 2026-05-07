@@ -729,6 +729,7 @@ export default function Archive() {
           record={selectedRecord}
           source={selectedMonth ? `Archive: ${formatMonthLabel(selectedMonth)}` : "Archive"}
           isArchive={true}
+            archiveMonthId={selectedMonth}
           onRenewSaved={({ oldId, newRecord }) => {
             console.log("Renew saved:", oldId, newRecord);
             showToast("Renew Saved", "✅ Renewed record saved successfully.");
