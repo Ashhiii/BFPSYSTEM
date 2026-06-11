@@ -47,6 +47,7 @@ const TEMPLATE_OPTIONS = [
   { value: "FUMIGATION", label: "Fumigation" },
   { value: "SEMINAR", label: "Lecture" },
   { value: "FIRE_SAFETY", label: "Conveyance LPG" },
+  { value: "FIREWORKS", label: "Fireworks Exhibition" },
 ];
 
 const HOTWORKS_MODE_OPTIONS = ["ANNUAL", "PROJECT BASED"];
@@ -59,6 +60,7 @@ const TEMPLATE_TYPE_TO_SLUG = {
   FUMIGATION: "fumigation",
   SEMINAR: "seminar",
   FIRE_SAFETY: "firesafety",
+  FIREWORKS: "fireworks",
 };
 
 const INITIAL_FORM = {
@@ -135,6 +137,10 @@ cageSize: "",         // ✅ ADD
 driverName: "",
 licenseNumber: "",
 capacity: "",
+
+//Fireworkds
+contractorName: "",
+supervisor: "",
 };
 
 const UPPER_KEYS = new Set([
@@ -180,7 +186,11 @@ const UPPER_KEYS = new Set([
   "operationDuration",
   "foggingAddress",
   "conductedBy",
+
+  "contractorName",
+  "supervisor",
 ]);
+
 
 const COMMON_FIELDS = [
   {
@@ -214,6 +224,7 @@ const COMMON_FIELDS = [
     required: true,
     span: 1,
     placeholder: "Name of building/facility",
+    hideFor: ["FIREWORKS"], // 👈 ADD THIS
   },
   {
     key: "ownerName",
@@ -641,8 +652,125 @@ FIRE_SAFETY: [
     span: 2,
     placeholder: "Example: March",
   },
-]
+],
+
 };
+
+const FIREWORKS_COMMON_FIELDS = [
+  {
+    key: "templateType",
+    label: "Template Type",
+    type: "select",
+    required: true,
+    span: 2,
+  },
+  {
+    key: "clearanceDate",
+    label: "Exhibition Date",
+    type: "date",
+    required: false,
+    span: 1,
+  },
+  {
+    key: "clearanceValidity",
+    label: "Exhibition Validity",
+    type: "text",
+    required: false,
+    span: 1,
+    readOnly: true,
+    placeholder: "Auto generated validity",
+  },
+
+  // 🔥 CONTRACTOR replaces OWNER POSITION (before owner)
+  {
+    key: "contractorName",
+    label: "Name of Contractor",
+    type: "text",
+    required: true,
+    span: 1,
+    placeholder: "Name of Contractor",
+  },
+
+  // OWNER NAME stays in middle
+  {
+    key: "ownerName",
+    label: "Owner Name",
+    type: "text",
+    required: true,
+    span: 1,
+    placeholder: "Owner name",
+  },
+
+  {
+    key: "businessAddress",
+    label: "Address",
+    type: "text",
+    required: true,
+    span: 1,
+    placeholder: "Full address",
+  },
+{
+    key: "supervisor",
+    label: "Supervisor",
+    type: "text",
+    required: true,
+    span: 1,
+  },
+  {
+    key: "orNumber",
+    label: "OR Number",
+    type: "text",
+    required: false,
+    span: 1,
+  },
+  {
+    key: "orAmount",
+    label: "OR Amount",
+    type: "number",
+    required: false,
+    span: 1,
+  },
+  {
+    key: "orDate",
+    label: "OR Date",
+    type: "date",
+    required: false,
+    span: 2,
+  },
+
+  {
+    key: "chiefName",
+    label: "Chief, FSES",
+    type: "text",
+    required: false,
+    span: 1,
+  },
+
+  // 🔥 SUPERVISOR AFTER OWNER
+  
+
+  {
+    key: "marshalName",
+    label: "DFM",
+    type: "text",
+    required: false,
+    span: 1,
+  },
+  {
+    key: "chiefPosition",
+    label: "Chief Position",
+    type: "text",
+    required: false,
+    span: 1,
+  },
+  {
+    key: "marshalPosition",
+    label: "Marshal Position",
+    type: "text",
+    required: false,
+    span: 1,
+  },
+];
 
 export default function AddClearance({
   editingClearance = null,
@@ -680,6 +808,7 @@ export default function AddClearance({
       fumigation: "FUMIGATION",
       seminar: "SEMINAR",
       firesafety: "FIRE_SAFETY",
+      fireworks: "FIREWORKS",
     };
 
     const nextTemplateType =
@@ -728,9 +857,14 @@ export default function AddClearance({
     return TEMPLATE_FIELDS[form.templateType] || [];
   }, [form.templateType]);
 
-  const visibleFields = useMemo(() => {
-    return [...COMMON_FIELDS, ...activeTemplateFields];
-  }, [activeTemplateFields]);
+const visibleFields = useMemo(() => {
+  const baseFields =
+    form.templateType === "FIREWORKS"
+      ? FIREWORKS_COMMON_FIELDS
+      : COMMON_FIELDS;
+
+  return [...baseFields, ...activeTemplateFields];
+}, [activeTemplateFields, form.templateType]);
 
   const requiredKeys = useMemo(() => {
     return visibleFields.filter((f) => f.required).map((f) => f.key);
@@ -990,6 +1124,8 @@ cageSize: state.cageSize || "",
 orNumber: state.orNumber || "",
 orAmount: state.orAmount || state.amountPaid || "",
 amountPaid: state.amountPaid || state.orAmount || "",
+contractorName: state.contractorName || "",
+supervisor: state.supervisor || "",
 
       updatedAt: serverTimestamp(),
       ...(editingClearance

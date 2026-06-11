@@ -19,10 +19,12 @@ const normalizeType = (clearance) => {
   if (raw === "FUMIGATION") return "fumigation";
   if (raw === "SEMINAR") return "seminar";
   if (raw === "FIRE_SAFETY" || raw === "FIRESAFETY") return "firesafety";
+  if (raw === "FIREWORKS") return "fireworks";
+
 
   const lower = raw.toLowerCase();
   if (
-    ["conveyance", "storage", "hotworks", "firedrill", "fumigation", "seminar", "firesafety"].includes(
+    ["conveyance", "storage", "hotworks", "firedrill", "fumigation", "seminar", "firesafety", "fireworks"].includes(
       lower
     )
   ) {
@@ -41,6 +43,7 @@ const getValue = (clearance, ...keys) => {
   }
   return "";
 };
+
 
 const FIELDS = [
   { key: "type", label: "Type", getValue: (c) => normalizeType(c) },
@@ -147,6 +150,66 @@ const FIELDS = [
   },
   { key: "foggingAddress", label: "Fogging Address", types: ["fumigation"] },
 { key: "conductedBy", label: "Conducted By", types: ["fumigation"] },
+
+];
+
+const FIREWORKS_FIELDS = [
+  {
+    key: "templateType",
+    label: "Template Type",
+  },
+  {
+    key: "clearanceDate",
+    label: "Exhibition Date",
+  },
+  {
+    key: "clearanceValidity",
+    label: "Exhibition Validity",
+  },
+  {
+    key: "contractorName",
+    label: "Name of Contractor",
+  },
+  {
+    key: "ownerName",
+    label: "Owner Name",
+  },
+  {
+    key: "businessAddress",
+    label: "Address",
+  },
+  {
+    key: "supervisor",
+    label: "Supervisor",
+  },
+  {
+    key: "orNumber",
+    label: "OR Number",
+  },
+  {
+    key: "orAmount",
+    label: "OR Amount",
+  },
+  {
+    key: "orDate",
+    label: "OR Date",
+  },
+  {
+    key: "chiefName",
+    label: "Chief, FSES",
+  },
+  {
+    key: "marshalName",
+    label: "DFM",
+  },
+  {
+    key: "chiefPosition",
+    label: "Chief Position",
+  },
+  {
+    key: "marshalPosition",
+    label: "Marshal Position",
+  },
 ];
 
 const CAPS_KEYS = new Set([
@@ -248,7 +311,8 @@ export default function ClearanceDetailsPanel({
       firedrill: "Fire Drill",
       fumigation: "Fumigation",
       seminar: "Seminar",
-      firesafety: "Conveyance LPG"
+      firesafety: "Conveyance LPG",
+      fireworks: "Fireworks"
 
     };
     return map[String(type || "").toLowerCase()] || type || "-";
@@ -256,9 +320,10 @@ export default function ClearanceDetailsPanel({
 
   const activeType = useMemo(() => normalizeType(clearance), [clearance]);
 
-  const visibleFields = useMemo(() => {
-    return FIELDS.filter((f) => !f.types || f.types.includes(activeType));
-  }, [activeType]);
+const visibleFields = useMemo(() => {
+  if (activeType === "fireworks") return FIREWORKS_FIELDS;
+  return FIELDS.filter((f) => !f.types || f.types.includes(activeType));
+}, [activeType]);
 
   useEffect(() => {
     setEditing(false);

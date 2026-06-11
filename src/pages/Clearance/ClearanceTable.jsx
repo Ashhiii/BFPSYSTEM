@@ -130,6 +130,7 @@ export default function ClearanceTable({
     if (raw === "FUMIGATION") return "fumigation";
     if (raw === "SEMINAR" || raw === "FSED-SEMINAR") return "seminar";
     if (raw === "FIRE_SAFETY" || raw === "FIRESAFETY") return "firesafety";
+    if (raw === "FIREWORKS") return "fireworks";
 
     const lower = raw.toLowerCase();
     if (["conveyance", "storage", "hotworks", "firedrill", "fumigation", "seminar", "firesafety"].includes(lower)) {
@@ -158,6 +159,7 @@ export default function ClearanceTable({
       fumigation: "Fumigation",
       seminar: "Seminar",
       firesafety: "Conveyance LPG",
+      fireworks: "Fireworks",
     };
     return map[String(type || "").toLowerCase()] || type || "-";
   };
@@ -176,6 +178,7 @@ export default function ClearanceTable({
       if (templateValue === "fumigation") return `${API}/clearances/${id}/certificate/fumigation/pdf`;
       if (templateValue === "seminar") return `${API}/clearances/${id}/certificate/seminar/pdf`;
       if (templateValue === "firesafety") return `${API}/clearances/${id}/certificate/firesafety/pdf`;
+      if (templateValue === "fireworks") return `${API}/clearances/${id}/certificate/fireworks/pdf`;
 
       return "";
     };
@@ -283,6 +286,7 @@ export default function ClearanceTable({
                         <option value="fumigation">Fumigation PDF</option>
                         <option value="seminar">Seminar PDF</option>
                         <option value="firesafety">Conveyance LPG PDF</option>
+                        <option value="fireworks">Fireworks PDF</option>
                       </select>
 
                       <button style={S.btn} onClick={(e) => handleGenerate(item, e)}>
