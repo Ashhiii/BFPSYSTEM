@@ -284,7 +284,6 @@ export default function ClearanceDetailsPanel({
   clearance,
   source = "Clearances",
   onEdit,
-  onDelete,
   onUpdated,
 }) {
   const [editing, setEditing] = useState(false);
@@ -578,15 +577,7 @@ const visibleFields = useMemo(() => {
                 disabled={saving}
               >
                 Edit
-              </button>
-              <button
-                style={btn("danger")}
-                onClick={() => onDelete?.(clearance.id)}
-                disabled={saving}
-              >
-                Delete
-              </button>
-            </>
+              </button>            </>
           ) : (
             <>
               <button
