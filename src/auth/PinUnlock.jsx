@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from "react";
-import bgVideo from "../assets/background/bg1.mp4";
-import logo from "../assets/logo/bfp-logo.png";
-import { useNavigate } from "react-router-dom";
 
+import React, { useEffect, useState } from "react";
+
+import bgVideo from "../assets/background/christmas.mp4";
+import santaHat from "../assets/logo/santa-logo.png";
+import logo from "../assets/logo/bfp-logo.png";
+
+import { useNavigate } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -30,13 +33,19 @@ export default function PinUnlock() {
     setMsg("");
 
     const cleanPin = String(pin || "").trim();
-    if (!/^\d{7}$/.test(cleanPin)) return setMsg("Enter PIN (numbers only).");
+
+    if (!/^\d{7}$/.test(cleanPin)) {
+      return setMsg("Enter PIN (numbers only).");
+    }
 
     try {
       setLoading(true);
 
       const snap = await getDoc(doc(db, "pinunlock", "config"));
-      const savedPin = snap.exists() ? String(snap.data()?.pin || "").trim() : "";
+
+      const savedPin = snap.exists()
+        ? String(snap.data()?.pin || "").trim()
+        : "";
 
       if (!savedPin) throw new Error("PIN not configured");
 
@@ -46,6 +55,7 @@ export default function PinUnlock() {
       setFireLoading(true);
 
       setTimeout(() => navigate("/app/dashboard"), 3200);
+
     } catch (err) {
       setMsg("❌ Incorrect PIN");
       setPin("");
@@ -54,8 +64,9 @@ export default function PinUnlock() {
     }
   };
 
+  // BACKGROUND
   const bg = {
-    height: "95vh",
+    minHeight: "95vh",
     position: "relative",
     overflow: "hidden",
     display: "grid",
@@ -81,6 +92,7 @@ export default function PinUnlock() {
     zIndex: 1,
   };
 
+  // MAIN WRAPPER
   const wrap = {
     position: "relative",
     zIndex: 2,
@@ -89,6 +101,7 @@ export default function PinUnlock() {
     placeItems: "center",
   };
 
+  // GLASS CARD
   const card = {
     width: "100%",
     borderRadius: 22,
@@ -107,6 +120,7 @@ export default function PinUnlock() {
     position: "relative",
   };
 
+  // BFP LOGO
   const logoWrap = {
     position: "absolute",
     top: 0,
@@ -130,10 +144,40 @@ export default function PinUnlock() {
     filter: "drop-shadow(0 10px 18px rgba(0,0,0,.25))",
   };
 
-  const title = { fontSize: 18, fontWeight: 950, letterSpacing: 1 };
-  const sub = { fontSize: 12, opacity: 0.88, marginTop: 6, fontWeight: 800 };
+  // SANTA HAT OVERLAY
+const santaHatStyle = {
+  position: "absolute",
+  top: -87,
+  left: "26%",
+  transform: "translateX(-15%) rotate(40deg)",
+  width: 150,
+  height: 280,
+  objectFit: "contain",
+  zIndex: 5,
+  pointerEvents: "none",
+  filter: "drop-shadow(0 5px 8px rgba(0,0,0,.3))",
+};
 
-  const inputWrap = { marginTop: 18, display: "grid", gap: 10 };
+  // TEXT
+  const title = {
+    fontSize: 18,
+    fontWeight: 950,
+    letterSpacing: 1,
+  };
+
+  const sub = {
+    fontSize: 12,
+    opacity: 0.88,
+    marginTop: 6,
+    fontWeight: 800,
+  };
+
+  // INPUT
+  const inputWrap = {
+    marginTop: 18,
+    display: "grid",
+    gap: 10,
+  };
 
   const input = {
     width: "95%",
@@ -151,6 +195,7 @@ export default function PinUnlock() {
     textAlign: "center",
   };
 
+  // UNLOCK BUTTON
   const btn = {
     width: "100%",
     padding: "12px 14px",
@@ -164,9 +209,14 @@ export default function PinUnlock() {
     boxShadow: "0 18px 40px rgba(185,28,28,.28)",
   };
 
-  const msgStyle = { fontSize: 12, color: "#fecaca", fontWeight: 900, minHeight: 16 };
+  const msgStyle = {
+    fontSize: 12,
+    color: "#fecaca",
+    fontWeight: 900,
+    minHeight: 16,
+  };
 
-  // ✅ MOVED: Forgot icon button now floats OUTSIDE the card (bottom-right of screen)
+  // FORGOT PIN BUTTON
   const forgotFloating = {
     position: "absolute",
     bottom: 25,
@@ -187,10 +237,12 @@ export default function PinUnlock() {
     WebkitBackdropFilter: "blur(12px)",
     boxShadow: "0 15px 35px rgba(0,0,0,0.45)",
     zIndex: 7,
-    animation: "floatIcon 2.8s ease-in-out infinite, glowPulse 2.5s ease-in-out infinite",
+    animation:
+      "floatIcon 2.8s ease-in-out infinite, glowPulse 2.5s ease-in-out infinite",
     transition: "transform .2s ease",
   };
 
+  // LOADING OVERLAY
   const loadingOverlay = {
     position: "absolute",
     inset: 0,
@@ -225,15 +277,48 @@ export default function PinUnlock() {
 
   return (
     <div style={bg}>
-      <video style={videoStyle} src={bgVideo} autoPlay loop muted playsInline />
+
+      {/* CHRISTMAS BACKGROUND */}
+      <video
+        style={videoStyle}
+        src={bgVideo}
+        autoPlay
+        loop
+        muted
+        playsInline
+      />
+
       <div style={overlay} />
 
-      {/* ✅ HERE: Icon is now OUTSIDE the box/card */}
+      {/* ANIMATIONS */}
+      <style>{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes floatIcon {
+          0% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
+          100% { transform: translateY(0px); }
+        }
+
+        @keyframes glowPulse {
+          0% { box-shadow: 0 0 0px rgba(185,28,28,0.35); }
+          50% { box-shadow: 0 0 18px rgba(185,28,28,0.85); }
+          100% { box-shadow: 0 0 0px rgba(185,28,28,0.35); }
+        }
+      `}</style>
+
+      {/* FORGOT PIN */}
       <button
         style={forgotFloating}
         disabled={loading || fireLoading}
-        onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.12)")}
-        onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
+        onMouseEnter={(e) =>
+          (e.currentTarget.style.transform = "scale(1.12)")
+        }
+        onMouseLeave={(e) =>
+          (e.currentTarget.style.transform = "scale(1)")
+        }
         onClick={() => navigate("/forgot-pin")}
         title="Forgot PIN"
         type="button"
@@ -241,9 +326,11 @@ export default function PinUnlock() {
         ?
       </button>
 
+      {/* LOADING SCREEN */}
       {fireLoading && (
         <div style={loadingOverlay}>
           <div style={loadingCard}>
+
             <img
               src={logo}
               alt="BFP Logo Loading"
@@ -251,61 +338,87 @@ export default function PinUnlock() {
                 width: 90,
                 height: 90,
                 objectFit: "contain",
-                filter: "drop-shadow(0 10px 30px rgba(185,28,28,.6))",
+                filter:
+                  "drop-shadow(0 10px 30px rgba(185,28,28,.6))",
               }}
             />
-            <div style={{ marginTop: 8, fontWeight: 950 }}>Securing system...</div>
+
+            <div style={{ marginTop: 8, fontWeight: 950 }}>
+              Securing system...
+            </div>
+
             <div style={{ marginTop: 14 }}>
               <div style={spinner} />
             </div>
 
-            <style>{`
-              @keyframes spin { to { transform: rotate(360deg); } }
-
-              @keyframes floatIcon {
-                0% { transform: translateY(0px); }
-                50% { transform: translateY(-6px); }
-                100% { transform: translateY(0px); }
-              }
-
-              @keyframes glowPulse {
-                0% { box-shadow: 0 0 0px rgba(185,28,28,0.35); }
-                50% { box-shadow: 0 0 18px rgba(185,28,28,0.85); }
-                100% { box-shadow: 0 0 0px rgba(185,28,28,0.35); }
-              }
-            `}</style>
           </div>
         </div>
       )}
 
+      {/* MAIN PIN CARD */}
       <div style={wrap}>
-        <div style={logoWrap}>
-          <img src={logo} alt="BFP Logo" style={logoImg} />
-        </div>
 
+        {/* GLASS CARD */}
         <div style={card}>
-          <div style={title}>BFP RECORDS SYSTEM</div>
-          <div style={sub}>Enter PIN to unlock</div>
+
+          {/* BFP LOGO WITH SANTA HAT */}
+          <div style={logoWrap}>
+
+            <img
+              src={logo}
+              alt="BFP Logo"
+              style={logoImg}
+            />
+
+            {/* SANTA HAT */}
+            <img
+              src={santaHat}
+              alt="Santa Hat"
+              style={santaHatStyle}
+            />
+
+          </div>
+
+          <div style={title}>
+            BFP RECORDS SYSTEM
+          </div>
+
+          <div style={sub}>
+            Enter PIN to unlock
+          </div>
 
           <form onSubmit={submit} style={inputWrap}>
+
             <input
               type="password"
               maxLength={7}
               value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) =>
+                setPin(e.target.value.replace(/\D/g, ""))
+              }
               placeholder="••••"
               style={input}
               autoFocus
               disabled={loading || fireLoading}
             />
 
-            <div style={msgStyle}>{msg || ""}</div>
+            <div style={msgStyle}>
+              {msg || ""}
+            </div>
 
-            <button type="submit" style={btn} disabled={loading || fireLoading}>
-              {loading ? "Checking..." : fireLoading ? "Entering..." : "Unlock"}
+            <button
+              type="submit"
+              style={btn}
+              disabled={loading || fireLoading}
+            >
+              {loading
+                ? "Checking..."
+                : fireLoading
+                ? "Entering..."
+                : "Unlock"}
             </button>
-          </form>
 
+          </form>
         </div>
       </div>
     </div>

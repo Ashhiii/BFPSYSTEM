@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import bgVideo from "../assets/background/bg1.mp4";
+//import bgVideo from "../assets/background/bg1.mp4";
+import bgVideo from "../assets/background/christmas.mp4";
 import logo from "../assets/logo/bfp-logo.png";
 import { useNavigate } from "react-router-dom";
 
@@ -97,6 +98,7 @@ export default function ForgotPin() {
     fontWeight: 900,
     cursor: "pointer",
   };
+  
 
   const redBtn = {
     padding: "11px 12px",
