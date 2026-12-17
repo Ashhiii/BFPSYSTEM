@@ -572,7 +572,6 @@ export default function RecordsTable({
       { key: "fsicAppNo", label: "FSIC App No" },
       { key: "fsicNo", label: "FSIC No" },
       { key: "ioNumber", label: "IO Number" },
-      { key: "ntcNumber", label: "NTC Number" },
       { key: "nfsiNumber", label: "NFSI Number" },
     ];
 

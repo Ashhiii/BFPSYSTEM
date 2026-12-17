@@ -197,7 +197,6 @@ const REMARKS_CHOICES = ["FSIC", "TRANSFERRED", "CLOSED", "CAN'T BE LOCATED", "R
 const DUPLICATE_CHECK_FIELDS = {
   fsicNo: "FSIC No",
   ioNumber: "IO Number",
-  ntcNumber: "NTC Number",
   nfsiNumber: "NFSI Number",
 };
 
